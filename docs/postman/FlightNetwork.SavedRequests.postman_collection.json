@@ -1,0 +1,1723 @@
+{
+  "info": {
+    "name": "Flight Network API - Saved Requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ready-to-import requests for the existing midterm API. Read-only checks do not modify data. Sandbox CRUD is disabled by default: set collection variable allowWrites=true only for an isolated local database, then run create/update/validation/cleanup in order. Never set test IDs to existing project records. No account keys or database passwords are needed."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "allowWrites",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "runId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "readCityId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "readAirportId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "readAircraftId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "readPassengerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "readFlightId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testCityId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testAirportId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testAircraftId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testPassengerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testFlightId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testArrivalAirportId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const method=pm.request.method;",
+          "if(method!=='GET' && (pm.collectionVariables.get('allowWrites')!=='true'||!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):8080\\/api$/.test(pm.variables.get('baseUrl')))) pm.execution.skipRequest();",
+          "if(!pm.collectionVariables.get('runId')) pm.collectionVariables.set('runId',String(Date.now()));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Read-only checks",
+      "item": [
+        {
+          "name": "Get All cities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Response is a list',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const rows=pm.response.json(); if(rows.length) pm.collectionVariables.set('readCityId',String(rows[0].id)); else pm.collectionVariables.unset('readCityId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get City by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities/{{readCityId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('readCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Record matches selected ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('readCityId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "City pagination and sorting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities/paged?page=0&size=2&sortBy=id&direction=asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Page response',()=>pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All airports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Response is a list',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const rows=pm.response.json(); if(rows.length) pm.collectionVariables.set('readAirportId',String(rows[0].id)); else pm.collectionVariables.unset('readAirportId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Airport by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports/{{readAirportId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('readAirportId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Record matches selected ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('readAirportId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Airport pagination and sorting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports/paged?page=0&size=2&sortBy=id&direction=asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Page response',()=>pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All aircraft",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Response is a list',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const rows=pm.response.json(); if(rows.length) pm.collectionVariables.set('readAircraftId',String(rows[0].id)); else pm.collectionVariables.unset('readAircraftId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Aircraft by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft/{{readAircraftId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('readAircraftId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Record matches selected ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('readAircraftId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aircraft pagination and sorting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft/paged?page=0&size=2&sortBy=id&direction=asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Page response',()=>pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All passengers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Response is a list',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const rows=pm.response.json(); if(rows.length) pm.collectionVariables.set('readPassengerId',String(rows[0].id)); else pm.collectionVariables.unset('readPassengerId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Passenger by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers/{{readPassengerId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('readPassengerId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Record matches selected ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('readPassengerId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Passenger pagination and sorting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers/paged?page=0&size=2&sortBy=id&direction=asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Page response',()=>pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All flights",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Response is a list',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const rows=pm.response.json(); if(rows.length) pm.collectionVariables.set('readFlightId',String(rows[0].id)); else pm.collectionVariables.unset('readFlightId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Flight by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights/{{readFlightId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('readFlightId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Record matches selected ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('readFlightId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Flight pagination and sorting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights/paged?page=0&size=2&sortBy=id&direction=asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Page response',()=>pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "airports-by-city",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/airports-by-city"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('JSON report',()=>pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "aircraft-by-passenger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/aircraft-by-passenger"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('JSON report',()=>pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "airports-by-aircraft",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/airports-by-aircraft"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('JSON report',()=>pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "airports-used-by-passenger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/airports-used-by-passenger"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('JSON report',()=>pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 - Create sandbox records",
+      "item": [
+        {
+          "name": "Create Test City",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Sandbox {{runId}}\",\n  \"state\": \"Test State\",\n  \"population\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "if(pm.response.code>=200&&pm.response.code<300){const id=pm.response.json().id; pm.test('Created ID',()=>pm.expect(id).to.be.a('number')); pm.collectionVariables.set('testCityId',String(id));}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Test Airport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Departure Airport\",\n  \"code\": \"PM1\",\n  \"city\": {\n    \"id\": {{testCityId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.collectionVariables.get('testAirportId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "if(pm.response.code>=200&&pm.response.code<300){const id=pm.response.json().id; pm.test('Created ID',()=>pm.expect(id).to.be.a('number')); pm.collectionVariables.set('testAirportId',String(id));}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Test ArrivalAirport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Arrival Airport\",\n  \"code\": \"PM2\",\n  \"city\": {\n    \"id\": {{testCityId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.collectionVariables.get('testArrivalAirportId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "if(pm.response.code>=200&&pm.response.code<300){const id=pm.response.json().id; pm.test('Created ID',()=>pm.expect(id).to.be.a('number')); pm.collectionVariables.set('testArrivalAirportId',String(id));}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Test Aircraft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Postman Test Aircraft\",\n  \"airlineName\": \"Postman Sandbox\",\n  \"numberOfPassengers\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.collectionVariables.get('testAircraftId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "if(pm.response.code>=200&&pm.response.code<300){const id=pm.response.json().id; pm.test('Created ID',()=>pm.expect(id).to.be.a('number')); pm.collectionVariables.set('testAircraftId',String(id));}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Test Passenger",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Sandbox\",\n  \"phoneNumber\": \"0000000000\",\n  \"city\": {\n    \"id\": {{testCityId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.collectionVariables.get('testPassengerId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "if(pm.response.code>=200&&pm.response.code<300){const id=pm.response.json().id; pm.test('Created ID',()=>pm.expect(id).to.be.a('number')); pm.collectionVariables.set('testPassengerId',String(id));}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Test Flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departureAirport\": {\n    \"id\": {{testAirportId}}\n  },\n  \"arrivalAirport\": {\n    \"id\": {{testArrivalAirportId}}\n  },\n  \"aircraft\": {\n    \"id\": {{testAircraftId}}\n  },\n  \"passengers\": [\n    {\n      \"id\": {{testPassengerId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.collectionVariables.get('testFlightId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testAirportId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testArrivalAirportId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testAircraftId')) pm.execution.skipRequest();",
+                  "if(!pm.collectionVariables.get('testPassengerId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "if(pm.response.code>=200&&pm.response.code<300){const id=pm.response.json().id; pm.test('Created ID',()=>pm.expect(id).to.be.a('number')); pm.collectionVariables.set('testFlightId',String(id));}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "20 - Update and read sandbox records",
+      "item": [
+        {
+          "name": "Update Test City",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities/{{testCityId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Sandbox {{runId}}\",\n  \"state\": \"Test State\",\n  \"population\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Test City",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities/{{testCityId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Sandbox ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('testCityId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Test Airport",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports/{{testAirportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Updated Departure Airport\",\n  \"code\": \"PM1\",\n  \"city\": {\n    \"id\": {{testCityId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testAirportId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Test Airport",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports/{{testAirportId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testAirportId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Sandbox ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('testAirportId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Test Aircraft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft/{{testAircraftId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Postman Test Aircraft\",\n  \"airlineName\": \"Postman Sandbox\",\n  \"numberOfPassengers\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testAircraftId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Test Aircraft",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft/{{testAircraftId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testAircraftId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Sandbox ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('testAircraftId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Test Passenger",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers/{{testPassengerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Updated\",\n  \"phoneNumber\": \"0000000000\",\n  \"city\": {\n    \"id\": {{testCityId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testPassengerId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Test Passenger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers/{{testPassengerId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testPassengerId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Sandbox ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('testPassengerId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Test Flight",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights/{{testFlightId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departureAirport\": {\n    \"id\": {{testAirportId}}\n  },\n  \"arrivalAirport\": {\n    \"id\": {{testArrivalAirportId}}\n  },\n  \"aircraft\": {\n    \"id\": {{testAircraftId}}\n  },\n  \"passengers\": [\n    {\n      \"id\": {{testPassengerId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testFlightId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Test Flight",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights/{{testFlightId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testFlightId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Sandbox ID',()=>pm.expect(String(pm.response.json().id)).to.equal(pm.collectionVariables.get('testFlightId')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "30 - Validation checks",
+      "item": [
+        {
+          "name": "Reject invalid City",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid Airport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid Aircraft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid Passenger",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid Flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "40 - Cleanup sandbox records",
+      "item": [
+        {
+          "name": "Delete Test Flight",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/flights/{{testFlightId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testFlightId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,204]));",
+                  "if(pm.response.code===200||pm.response.code===204)pm.collectionVariables.unset('testFlightId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Test Passenger",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/passengers/{{testPassengerId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testPassengerId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,204]));",
+                  "if(pm.response.code===200||pm.response.code===204)pm.collectionVariables.unset('testPassengerId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Test Airport",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports/{{testAirportId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testAirportId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,204]));",
+                  "if(pm.response.code===200||pm.response.code===204)pm.collectionVariables.unset('testAirportId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Test ArrivalAirport",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/airports/{{testArrivalAirportId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testArrivalAirportId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,204]));",
+                  "if(pm.response.code===200||pm.response.code===204)pm.collectionVariables.unset('testArrivalAirportId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Test Aircraft",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/aircraft/{{testAircraftId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testAircraftId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,204]));",
+                  "if(pm.response.code===200||pm.response.code===204)pm.collectionVariables.unset('testAircraftId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Test City",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cities/{{testCityId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.collectionVariables.get('testCityId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status',()=>pm.expect(pm.response.code).to.be.oneOf([200,204]));",
+                  "if(pm.response.code===200||pm.response.code===204)pm.collectionVariables.unset('testCityId');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
